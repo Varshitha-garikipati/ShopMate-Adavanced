@@ -1,6 +1,6 @@
 require("dotenv").config();
 const { GoogleGenAI } = require("@google/genai");
-const { Pinecone } = require("@pinecone-database/pinecone");
+const { Pinecone } = require("@pinecone-database/pinecone");z
 const { MongoClient } = require("mongodb");
 
 const geminiApiKey = process.env.GEMINI_API_KEY;

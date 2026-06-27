@@ -1,6 +1,7 @@
 const express = require('express');
 const multer = require('multer');
 const router = express.Router();
+
 const {
     getProducts,
     getProductById,
@@ -11,27 +12,39 @@ const {
     generateDetailsFromImage,
     semanticSearch
 } = require('../controllers/productController');
+const authenticate=require('../middleware/authenticate')
+const authorizeRoles=require('../middleware/authorization')
 
+// Semantic Search
 router.get('/search/semantic', semanticSearch);
 
+// Products
 router.route('/')
     .get(getProducts)
-    .post(createProduct);
+    .post(authenticate, authorizeRoles('admin'), createProduct);
 
+// Single Product
 router.route('/:id')
     .get(getProductById)
-    .put(updateProduct)
-    .delete(deleteProduct);
+    .put(authenticate, authorizeRoles('admin'), updateProduct)
+    .delete(authenticate, authorizeRoles('admin'), deleteProduct);
 
-router.post("/generate-description", generateDescription);
+// AI Description
+router.post('/generate-description', generateDescription);
 
-// --- Middleware Configuration ---
+// Multer Configuration
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    }
 });
 
-router.route('/generate-details-from-image')
-    .post(upload.single('image'), generateDetailsFromImage);
+// Image Details Generation
+router.post(
+    '/generate-details-from-image',
+    upload.single('image'),
+    generateDetailsFromImage
+);
 
 module.exports = router;
